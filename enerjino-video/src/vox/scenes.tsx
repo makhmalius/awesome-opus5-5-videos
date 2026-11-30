@@ -99,7 +99,7 @@ export const VScene: React.FC<{
 export const IndustryV: React.FC<P> = ({ t }) => (
   <AbsoluteFill>
     <Photo
-      src="photos/refinery.jpg"
+      src="video/refinery-drone.mp4"
       t={t}
       at={0.35}
       x={100}
@@ -158,7 +158,7 @@ export const IndustryV: React.FC<P> = ({ t }) => (
 export const PowerV: React.FC<P> = ({ t }) => (
   <AbsoluteFill>
     <Photo
-      src="photos/pylons.jpg"
+      src="video/pylon.mp4"
       t={t}
       at={3.75}
       x={80}
@@ -255,7 +255,8 @@ export const FundV: React.FC<P> = ({ t }) => (
       />
     </Layer>
     <Photo
-      src="photos/refinery.jpg"
+      src="photos/refinery-night.jpg"
+      focus="center 82%"
       t={t}
       at={15.6}
       x={150}
@@ -324,6 +325,9 @@ const Cert: React.FC<{
           width: 220,
           height: 220,
           objectFit: "cover",
+          objectPosition: photo.includes("refinery")
+            ? "center 85%"
+            : "center 30%",
           border: `4px solid ${INK}`,
         }}
       />
@@ -383,7 +387,7 @@ export const CertV: React.FC<P> = ({ t }) => (
       y={460}
       rot={-2}
       seed="c-oil"
-      photo="photos/refinery.jpg"
+      photo="photos/refinery-night.jpg"
       icons={[ICONS.drop]}
       markAt={20.3}
     >
@@ -413,7 +417,8 @@ export const CertV: React.FC<P> = ({ t }) => (
 export const NahalV: React.FC<P> = ({ t }) => (
   <AbsoluteFill>
     <Photo
-      src="photos/saffron.jpg"
+      src="video/saffron.mp4"
+      tint={false}
       t={t}
       at={26.15}
       x={60}
@@ -536,7 +541,8 @@ export const DataV: React.FC<P> = ({ t }) => {
         ))}
       </AbsoluteFill>
       <Photo
-        src="photos/refinery.jpg"
+        src="photos/refinery-night.jpg"
+        focus="center 82%"
         t={t}
         at={39.75}
         x={80}
@@ -585,8 +591,13 @@ export const FutureV: React.FC<P> = ({ t }) => (
       }}
     >
       <Img
-        src={staticFile("photos/refinery.jpg")}
-        style={{ width: "100%", height: 180, objectFit: "cover" }}
+        src={staticFile("photos/refinery-night.jpg")}
+        style={{
+          width: "100%",
+          height: 180,
+          objectFit: "cover",
+          objectPosition: "center 80%",
+        }}
       />
       <div style={{ fontSize: 46, fontWeight: 900, color: INK }}>گواهی نفت</div>
     </Note>

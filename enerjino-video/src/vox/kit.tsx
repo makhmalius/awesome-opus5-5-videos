@@ -1,8 +1,17 @@
 // Collage / paper-cut toolkit for the explainer-style version.
 import React from "react";
-import {AbsoluteFill, Img, random, staticFile, useCurrentFrame} from "remotion";
-import {C, clamp, ramp} from "../enerjino/ui";
-import {interpolate} from "remotion";
+import {
+  AbsoluteFill,
+  Img,
+  Sequence,
+  random,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import { Video } from "@remotion/media";
+import { C, clamp, ramp } from "../enerjino/ui";
+import { interpolate } from "remotion";
 
 export const PAPER = "#ECE4D2";
 export const CARD = "#FBF7EC";
@@ -37,17 +46,36 @@ export const torn = (seed: string, n = 16, depth = 1.8) => {
 export const slap = (t: number, at: number, d = 0.25) => ramp(step(t), at, d);
 
 /** Paper background with fibre texture and soft blotches. */
-export const Paper: React.FC<{color?: string}> = ({color = PAPER}) => (
-  <AbsoluteFill style={{background: color}}>
-    <svg viewBox="0 0 1080 1920" style={{position: "absolute", inset: 0, width: "100%", height: "100%"}}>
+export const Paper: React.FC<{ color?: string }> = ({ color = PAPER }) => (
+  <AbsoluteFill style={{ background: color }}>
+    <svg
+      viewBox="0 0 1080 1920"
+      style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
+    >
       <defs>
         <filter id="fibre" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves={3} seed={3} />
-          <feColorMatrix type="matrix" values="0 0 0 0 0.16  0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0.11 0" />
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.85"
+            numOctaves={3}
+            seed={3}
+          />
+          <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 0.16  0 0 0 0 0.12  0 0 0 0 0.08  0 0 0 0.11 0"
+          />
         </filter>
         <filter id="blotch" x="0" y="0" width="100%" height="100%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.004" numOctaves={2} seed={7} />
-          <feColorMatrix type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.15  0 0 0 0.22 -0.06" />
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.004"
+            numOctaves={2}
+            seed={7}
+          />
+          <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 0.35  0 0 0 0 0.27  0 0 0 0 0.15  0 0 0 0.22 -0.06"
+          />
         </filter>
       </defs>
       <rect width="1080" height="1920" filter="url(#blotch)" />
@@ -60,16 +88,36 @@ export const Paper: React.FC<{color?: string}> = ({color = PAPER}) => (
 export const Grain: React.FC = () => {
   const seed = Math.floor(useCurrentFrame() / 2) % 40;
   return (
-    <AbsoluteFill style={{pointerEvents: "none", mixBlendMode: "multiply", opacity: 0.55}}>
-      <svg viewBox="0 0 1080 1920" style={{width: "100%", height: "100%"}}>
+    <AbsoluteFill
+      style={{ pointerEvents: "none", mixBlendMode: "multiply", opacity: 0.55 }}
+    >
+      <svg viewBox="0 0 1080 1920" style={{ width: "100%", height: "100%" }}>
         <filter id={`grain${seed}`}>
-          <feTurbulence type="fractalNoise" baseFrequency="1.3" numOctaves={1} seed={seed} />
-          <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.16 0" />
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="1.3"
+            numOctaves={1}
+            seed={seed}
+          />
+          <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.16 0"
+          />
         </filter>
         <rect width="1080" height="1920" filter={`url(#grain${seed})`} />
       </svg>
     </AbsoluteFill>
   );
+};
+
+/** Size/offset that makes a `aspect` (w/h) source cover a bw×bh box. */
+const coverBox = (bw: number, bh: number, aspect: number, focusY: number) => {
+  if (bw / bh > aspect) {
+    const height = bw / aspect;
+    return { width: bw, height, left: 0, top: -(height - bh) * focusY };
+  }
+  const width = bh * aspect;
+  return { width, height: bh, top: 0, left: -(width - bw) / 2 };
 };
 
 /** Torn photo cutout with white paper border and shadow. */
@@ -85,8 +133,30 @@ export const Photo: React.FC<{
   seed: string;
   focus?: string; // object-position
   out?: number;
-}> = ({src, t, at, x, y, w, h, rot = 0, seed, focus = "center", out}) => {
+  /** For .mp4 sources: warm monochrome grade so footage matches the tinted photos. */
+  tint?: boolean;
+  /** For .mp4 sources: seconds to skip at the start of the clip. */
+  skip?: number;
+  /** For .mp4 sources: vertical crop position, 0 = top, 1 = bottom. */
+  focusY?: number;
+}> = ({
+  src,
+  t,
+  at,
+  x,
+  y,
+  w,
+  h,
+  rot = 0,
+  seed,
+  focus = "center",
+  out,
+  tint = true,
+  skip = 0,
+  focusY = 0.5,
+}) => {
   const j = useJitter(seed);
+  const { fps } = useVideoConfig();
   const a = slap(t, at);
   if (a <= 0) return null;
   const o = out === undefined ? 1 : 1 - slap(t, out, 0.2);
@@ -105,8 +175,52 @@ export const Photo: React.FC<{
         filter: "drop-shadow(0 16px 18px rgba(35,31,32,0.35))",
       }}
     >
-      <div style={{width: "100%", height: "100%", background: "#FFFDF8", clipPath: torn(seed), padding: 14}}>
-        <Img src={staticFile(src)} style={{width: "100%", height: "100%", objectFit: "cover", objectPosition: focus, display: "block"}} />
+      <div
+        style={{
+          width: "100%",
+          height: "100%",
+          background: "#FFFDF8",
+          clipPath: torn(seed),
+          padding: 14,
+        }}
+      >
+        {src.endsWith(".mp4") ? (
+          // The media Video renders without object-fit support, so cover-crop by hand (clips are 9:16).
+          <div
+            style={{
+              position: "relative",
+              width: "100%",
+              height: "100%",
+              overflow: "hidden",
+            }}
+          >
+            <Sequence from={Math.round(at * fps)} layout="none">
+              <Video
+                src={staticFile(src)}
+                muted
+                trimBefore={Math.round(skip * fps)}
+                style={{
+                  position: "absolute",
+                  ...coverBox(w - 28, h - 28, 9 / 16, focusY),
+                  filter: tint
+                    ? "grayscale(1) sepia(0.22) contrast(1.18) brightness(0.96)"
+                    : "saturate(0.9) contrast(1.05)",
+                }}
+              />
+            </Sequence>
+          </div>
+        ) : (
+          <Img
+            src={staticFile(src)}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              objectPosition: focus,
+              display: "block",
+            }}
+          />
+        )}
       </div>
     </div>
   );
@@ -124,12 +238,30 @@ export const Tape: React.FC<{
   color?: string;
   seed: string;
   children: React.ReactNode;
-}> = ({t, at, x, y, rot = 0, size = 58, bg = C.yellow, color = INK, seed, children}) => {
+}> = ({
+  t,
+  at,
+  x,
+  y,
+  rot = 0,
+  size = 58,
+  bg = C.yellow,
+  color = INK,
+  seed,
+  children,
+}) => {
   const j = useJitter(seed, 1.2);
   const a = slap(t, at, 0.17);
   if (a <= 0) return null;
   return (
-    <div style={{position: "absolute", left: x, top: y, transform: "translateX(-50%)"}}>
+    <div
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        transform: "translateX(-50%)",
+      }}
+    >
       <div
         style={{
           rotate: `${rot + j.r}deg`,
@@ -154,18 +286,26 @@ export const Tape: React.FC<{
 };
 
 /** Rubber stamp. */
-export const Stamp: React.FC<{t: number; at: number; y: number; rot?: number; size?: number; children: React.ReactNode}> = ({
-  t,
-  at,
-  y,
-  rot = -7,
-  size = 46,
-  children,
-}) => {
+export const Stamp: React.FC<{
+  t: number;
+  at: number;
+  y: number;
+  rot?: number;
+  size?: number;
+  children: React.ReactNode;
+}> = ({ t, at, y, rot = -7, size = 46, children }) => {
   const a = ramp(step(t, 24), at, 0.15);
   if (a <= 0) return null;
   return (
-    <div style={{position: "absolute", left: 0, right: 0, top: y, textAlign: "center"}}>
+    <div
+      style={{
+        position: "absolute",
+        left: 0,
+        right: 0,
+        top: y,
+        textAlign: "center",
+      }}
+    >
       <div
         style={{
           display: "inline-block",
@@ -202,7 +342,21 @@ export const Note: React.FC<{
   bg?: string;
   style?: React.CSSProperties;
   children?: React.ReactNode;
-}> = ({t, at, x, y, w, h, rot = 0, seed, dashed = false, tape = false, bg = CARD, style, children}) => {
+}> = ({
+  t,
+  at,
+  x,
+  y,
+  w,
+  h,
+  rot = 0,
+  seed,
+  dashed = false,
+  tape = false,
+  bg = CARD,
+  style,
+  children,
+}) => {
   const j = useJitter(seed, 1.2);
   const a = slap(t, at);
   if (a <= 0) return null;
@@ -218,7 +372,9 @@ export const Note: React.FC<{
         translate: `${j.x}px ${j.y + (1 - a) * -30}px`,
         scale: String(interpolate(a, [0, 1], [1.1, 1])),
         opacity: Math.min(1, a * 2),
-        filter: dashed ? "none" : "drop-shadow(0 14px 14px rgba(35,31,32,0.28))",
+        filter: dashed
+          ? "none"
+          : "drop-shadow(0 14px 14px rgba(35,31,32,0.28))",
       }}
     >
       <div
@@ -252,7 +408,13 @@ export const Note: React.FC<{
 };
 
 /** Wobbly hand-drawn arrow path from (x1,y1) to (x2,y2). */
-export const arrowPath = (x1: number, y1: number, x2: number, y2: number, bend = 30) => {
+export const arrowPath = (
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  bend = 30,
+) => {
   const mx = (x1 + x2) / 2 + bend;
   const my = (y1 + y2) / 2;
   const ang = Math.atan2(y2 - my, x2 - mx);
