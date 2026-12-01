@@ -10,7 +10,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { Video } from "@remotion/media";
-import { C, clamp, ramp } from "../enerjino/ui";
+import { C, Draw, Layer, circlePath, clamp, ramp } from "../enerjino/ui";
 import { interpolate } from "remotion";
 
 export const PAPER = "#ECE4D2";
@@ -428,3 +428,110 @@ export const arrowPath = (
 export const loopPath = (cx: number, cy: number, rx: number, ry: number) =>
   `M${cx + rx * 0.9} ${cy - ry * 0.35}C${cx + rx * 1.05} ${cy + ry * 0.9} ${cx - rx * 1.1} ${cy + ry * 1.05} ${cx - rx} ${cy}` +
   `C${cx - rx * 0.95} ${cy - ry * 1.1} ${cx + rx * 1.05} ${cy - ry * 1.15} ${cx + rx * 1.02} ${cy + ry * 0.15}`;
+
+/** White sheet that slides up over the scene and reveals the Enerjino logo (series end card). */
+export const LogoSheet: React.FC<{ t: number; at: number }> = ({ t, at }) => {
+  const sheet = ramp(step(t, 15), at, 0.4);
+  if (sheet <= 0) return null;
+  const W = 620;
+  const s = W / 1389;
+  const left = (1080 - W) / 2;
+  const top = 470;
+  const eIn = ramp(t, at + 0.8, 0.9);
+  const textIn = ramp(t, at + 1.4, 0.7);
+  return (
+    <AbsoluteFill
+      style={{
+        translate: `0 ${(1 - sheet) * 1950}px`,
+        background: "#FFFFFF",
+        boxShadow: "0 -30px 60px rgba(35,31,32,0.3)",
+      }}
+    >
+      <Layer>
+        <Draw
+          d={circlePath(left + 694 * s, top + 694 * s, 683 * s)}
+          t={t}
+          at={at + 0.45}
+          dur={0.9}
+          w={22 * s}
+        />
+      </Layer>
+      <div
+        style={{
+          position: "absolute",
+          left,
+          top,
+          width: W,
+          clipPath: `inset(0 ${(1 - eIn) * 100}% 0 0)`,
+        }}
+      >
+        <Img
+          src={staticFile("logo/logo-vertical.png")}
+          style={{
+            width: W,
+            display: "block",
+            clipPath: `circle(296px at ${694 * s}px ${694 * s}px)`,
+          }}
+        />
+      </div>
+      <div
+        style={{
+          position: "absolute",
+          left,
+          top,
+          width: W,
+          opacity: textIn,
+          translate: `0 ${(1 - textIn) * 30}px`,
+        }}
+      >
+        <Img
+          src={staticFile("logo/logo-vertical.png")}
+          style={{
+            width: W,
+            display: "block",
+            clipPath: `inset(${1530 * s}px 0 0 0)`,
+          }}
+        />
+      </div>
+    </AbsoluteFill>
+  );
+};
+
+/** Series subtitle bar (charcoal with a yellow underline). */
+export const Captions: React.FC<{
+  t: number;
+  captions: { from: number; to: number; text: string }[];
+}> = ({ t, captions }) => {
+  const c = captions.find((x) => t >= x.from - 0.05 && t < x.to + 0.15);
+  if (!c) return null;
+  const o = Math.min(ramp(t, c.from - 0.05, 0.12), 1 - ramp(t, c.to, 0.12));
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: 90,
+        right: 90,
+        top: 1450,
+        textAlign: "center",
+        opacity: o,
+      }}
+    >
+      <div
+        style={{
+          display: "inline-block",
+          maxWidth: 900,
+          background: INK,
+          color: "#FFFDF8",
+          fontSize: 46,
+          fontWeight: 500,
+          lineHeight: 1.65,
+          padding: "12px 30px",
+          borderBottom: `6px solid ${C.yellow}`,
+          textWrap: "balance",
+        }}
+      >
+        {c.text}
+      </div>
+    </div>
+  );
+};

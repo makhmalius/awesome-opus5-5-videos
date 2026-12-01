@@ -5,12 +5,12 @@ import { Sequence, interpolate, staticFile, useVideoConfig } from "remotion";
 import { Audio } from "@remotion/media";
 import { LOGO_AT } from "../enerjino/timeline";
 
-type Cue = { src: string; at: number; vol: number; len?: number };
+export type Cue = { src: string; at: number; vol: number; len?: number };
 
-const SLAP = "sfx/paper-slap.mp3";
-const POP = "sfx/pop.mp3";
-const MARK = "sfx/marker.mp3";
-const WHOOSH = "sfx/whoosh-paper.mp3";
+export const SLAP = "sfx/paper-slap.mp3";
+export const POP = "sfx/pop.mp3";
+export const MARK = "sfx/marker.mp3";
+export const WHOOSH = "sfx/whoosh-paper.mp3";
 
 const cues: Cue[] = [
   // Ambience under the opening collage
@@ -45,13 +45,14 @@ const cues: Cue[] = [
   { src: "sfx/logo-reveal.mp3", at: LOGO_AT + 0.35, vol: 0.45 },
 ];
 
-export const SfxTrack: React.FC<{ totalSeconds: number }> = ({
+export const SfxTrack: React.FC<{ totalSeconds: number; cues?: Cue[] }> = ({
   totalSeconds,
+  cues: list = cues,
 }) => {
   const { fps } = useVideoConfig();
   return (
     <>
-      {cues.map((c, i) => {
+      {list.map((c, i) => {
         const from = Math.round(c.at * fps);
         const maxLen = Math.round((totalSeconds - c.at) * fps);
         const len = c.len ? Math.min(Math.round(c.len * fps), maxLen) : maxLen;

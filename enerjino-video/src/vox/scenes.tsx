@@ -14,12 +14,13 @@ import {
   loopPath,
   slap,
   step,
+  LogoSheet,
 } from "./kit";
 
 type P = { t: number };
 
 /** Yellow marker sweep (right-to-left) behind words. */
-const Mark: React.FC<{
+export const Mark: React.FC<{
   t: number;
   at: number;
   dur?: number;
@@ -37,7 +38,7 @@ const Mark: React.FC<{
 );
 
 /** Headline line that slaps in (stepped). */
-const Line: React.FC<{
+export const Line: React.FC<{
   t: number;
   at: number;
   top: number;
@@ -284,7 +285,7 @@ export const FundV: React.FC<P> = ({ t }) => (
 );
 
 /** Certificate card with a photo thumbnail and an icon seal. */
-const Cert: React.FC<{
+export const Cert: React.FC<{
   t: number;
   at: number;
   y: number;
@@ -674,13 +675,6 @@ export const EndV: React.FC<P & { logoAt: number }> = ({ t, logoAt }) => {
     { at: 53.36, label: "حجم معاملات" },
     { at: 54.58, label: "نقش در سبد" },
   ];
-  const sheet = ramp(step(t, 15), logoAt, 0.4);
-  const W = 620;
-  const s = W / 1389;
-  const left = (1080 - W) / 2;
-  const top = 470;
-  const eIn = ramp(t, logoAt + 0.8, 0.9);
-  const textIn = ramp(t, logoAt + 1.4, 0.7);
   return (
     <AbsoluteFill>
       <Note
@@ -762,62 +756,7 @@ export const EndV: React.FC<P & { logoAt: number }> = ({ t, logoAt }) => {
           </div>
         ))}
       </Note>
-      {sheet > 0 && (
-        <AbsoluteFill
-          style={{
-            translate: `0 ${(1 - sheet) * 1950}px`,
-            background: "#FFFFFF",
-            boxShadow: "0 -30px 60px rgba(35,31,32,0.3)",
-          }}
-        >
-          <Layer>
-            <Draw
-              d={circlePath(left + 694 * s, top + 694 * s, 683 * s)}
-              t={t}
-              at={logoAt + 0.45}
-              dur={0.9}
-              w={22 * s}
-            />
-          </Layer>
-          <div
-            style={{
-              position: "absolute",
-              left,
-              top,
-              width: W,
-              clipPath: `inset(0 ${(1 - eIn) * 100}% 0 0)`,
-            }}
-          >
-            <Img
-              src={staticFile("logo/logo-vertical.png")}
-              style={{
-                width: W,
-                display: "block",
-                clipPath: `circle(296px at ${694 * s}px ${694 * s}px)`,
-              }}
-            />
-          </div>
-          <div
-            style={{
-              position: "absolute",
-              left,
-              top,
-              width: W,
-              opacity: textIn,
-              translate: `0 ${(1 - textIn) * 30}px`,
-            }}
-          >
-            <Img
-              src={staticFile("logo/logo-vertical.png")}
-              style={{
-                width: W,
-                display: "block",
-                clipPath: `inset(${1530 * s}px 0 0 0)`,
-              }}
-            />
-          </div>
-        </AbsoluteFill>
-      )}
+      <LogoSheet t={t} at={logoAt} />
     </AbsoluteFill>
   );
 };
