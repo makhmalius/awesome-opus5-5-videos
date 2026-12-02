@@ -4,10 +4,21 @@ import { DURATION_S, FPS } from "./enerjino/timeline";
 import { EnerjinoReelCollage } from "./vox/VoxReel";
 import { EnerjinoEp2 } from "./ep2/Ep2Reel";
 import { EP2_DURATION_S } from "./ep2/timeline";
+import { EnerjinoEp3 } from "./ep3/Ep3Reel";
+import { EP3_DURATION_S } from "./ep3/timeline";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      {/* Episode 3: energy efficiency, Herat-school miniature look */}
+      <Composition
+        id="EnerjinoEp3"
+        component={EnerjinoEp3}
+        durationInFrames={EP3_DURATION_S * FPS}
+        fps={FPS}
+        width={1080}
+        height={1920}
+      />
       {/* Episode 2: energy-saving certificates */}
       <Composition
         id="EnerjinoEp2"

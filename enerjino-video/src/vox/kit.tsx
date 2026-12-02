@@ -501,7 +501,12 @@ export const LogoSheet: React.FC<{ t: number; at: number }> = ({ t, at }) => {
 export const Captions: React.FC<{
   t: number;
   captions: { from: number; to: number; text: string }[];
-}> = ({ t, captions }) => {
+  theme?: { bg: string; fg: string; accent: string };
+}> = ({
+  t,
+  captions,
+  theme = { bg: INK, fg: "#FFFDF8", accent: C.yellow },
+}) => {
   const c = captions.find((x) => t >= x.from - 0.05 && t < x.to + 0.15);
   if (!c) return null;
   const o = Math.min(ramp(t, c.from - 0.05, 0.12), 1 - ramp(t, c.to, 0.12));
@@ -520,13 +525,13 @@ export const Captions: React.FC<{
         style={{
           display: "inline-block",
           maxWidth: 900,
-          background: INK,
-          color: "#FFFDF8",
+          background: theme.bg,
+          color: theme.fg,
           fontSize: 46,
           fontWeight: 500,
           lineHeight: 1.65,
           padding: "12px 30px",
-          borderBottom: `6px solid ${C.yellow}`,
+          borderBottom: `6px solid ${theme.accent}`,
           textWrap: "balance",
         }}
       >
