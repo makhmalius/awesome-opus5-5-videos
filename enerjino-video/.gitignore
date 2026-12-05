@@ -5,3 +5,6 @@ dist
 
 # Ignore the output video from Git but not videos you import into src/.
 out
+
+# Licensed Envato assets for the comic episode: keep out of the public repo
+public/comic-assets/
