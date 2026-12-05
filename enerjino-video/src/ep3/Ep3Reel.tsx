@@ -47,7 +47,6 @@ const Leaf: React.FC<{
 const order = Object.values(S);
 
 const EP3_CUES: Cue[] = [
-  { src: "sfx/factory.mp3", at: 0, vol: 0.22 },
   ...order.slice(1).map((at) => ({ src: WHOOSH, at: at - 0.1, vol: 0.2 })),
   ...[
     4.1, 7.88, 11.92, 14.66, 15.1, 18.26, 21.0, 24.74, 25.86, 26.4, 28.78, 30.1,

@@ -13,8 +13,7 @@ export const MARK = "sfx/marker.mp3";
 export const WHOOSH = "sfx/whoosh-paper.mp3";
 
 const cues: Cue[] = [
-  // Ambience under the opening collage
-  { src: "sfx/factory.mp3", at: 0, vol: 0.3 },
+
   // Photos, cards and notes landing on the page
   ...[
     0.35, 0.85, 1.35, 3.75, 11.2, 15.6, 15.75, 20.1, 22.2, 26.15, 31.5, 39.75,

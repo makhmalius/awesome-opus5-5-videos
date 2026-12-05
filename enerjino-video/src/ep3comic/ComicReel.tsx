@@ -80,7 +80,6 @@ const labels = [
 ];
 
 const COMIC_CUES: Cue[] = [
-  { src: "sfx/factory.mp3", at: 0, vol: 0.2 },
   ...panels.map((at) => ({ src: PUNCH, at, vol: 0.32, len: 0.9 })),
   ...bursts.map((at, i) => ({
     src: i % 2 ? PUNCH2 : PUNCH,
