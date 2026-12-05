@@ -6,11 +6,21 @@ import { EnerjinoEp2 } from "./ep2/Ep2Reel";
 import { EP2_DURATION_S } from "./ep2/timeline";
 import { EnerjinoEp3 } from "./ep3/Ep3Reel";
 import { ComicStyleFrames } from "./comic/StyleFrames";
+import { EnerjinoEp3Comic } from "./ep3comic/ComicReel";
 import { EP3_DURATION_S } from "./ep3/timeline";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      {/* Episode 3, classic American comic-book version (needs the git-ignored public/comic-assets/) */}
+      <Composition
+        id="EnerjinoEp3Comic"
+        component={EnerjinoEp3Comic}
+        durationInFrames={EP3_DURATION_S * FPS}
+        fps={FPS}
+        width={1080}
+        height={1920}
+      />
       {/* Style test only (still frames): classic American comics */}
       <Composition
         id="ComicStyleFrames"
